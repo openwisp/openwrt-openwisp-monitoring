@@ -27,6 +27,7 @@ If instructions conflict, repository config and CI workflows win first, docs nex
 - Add or update focused Lua tests for changes to existing Lua behavior. Use test-driven development when the scope is very clear, such as Lua bug fixes or narrowly scoped changes. For new Lua features, tests may be added after implementation, but confirm they fail when key feature code is removed. When a test failure does not clearly state the expected outcome that was not met, add an explicit assertion message. Validate shell and package changes with the relevant existing build and QA checks; do not add shell tests or a shell test harness unless explicitly required.
 - Run `./qa-format` after each change.
 - Run the relevant targeted tests, builds, and documented QA checks, including `./run-qa-checks` when provided. Do not claim a change is complete when verification fails; report the failure or blocker.
+- For CI configuration, dependency installation, or test entry point changes that do not change application behavior, run focused tests and QA locally. Open the PR after focused verification and require the relevant full suite in CI before declaring it complete.
 - When requirements, intended behavior, or an unexpected failure are unclear, stop and seek clarification instead of making speculative changes.
 - When starting work on a new issue, create a new branch from `master`. Use `issues/<issue-number>-<short-title>` for issue work; otherwise, use a short, descriptive branch name.
 - Commit messages must be descriptive and use past tense. Past tense is a writing guideline that agents and contributors must follow; it is not checked automatically. For issue work, use an allowed prefix and a capitalized, past-tense subject ending with `#<issue-number>`, for example `[fix] Fixed perennial "modified" state #213`. Repeat the issue reference in the body with `Fixes`, `Closes`, `Resolves`, or `Related to` as appropriate. After creating a commit, use `openwisp-commit --check` to validate the current `HEAD`; it cannot validate a proposed message. Use `openwisp-commit --check --rev-range <range>` for an existing commit range, and `cz -n cz_openwisp info` to view allowed prefixes and message structure.
@@ -36,6 +37,7 @@ If instructions conflict, repository config and CI workflows win first, docs nex
 ## Development Rules
 
 - Follow the DRY principle: do not duplicate information or code across files.
+- Add CI dependencies to `./install-ci-deps.sh` and cache them. Keep cache inputs in sync with the installer and dependency files. Follow the shared structure and internal naming in `.github/workflows/ci.yml` so OpenWISP automation works across repositories.
 - Preserve UCI configuration compatibility, metric names, payload formats, package file paths, service behavior, and Monitoring API contracts unless explicitly required.
 - Edit `openwisp-monitoring/Makefile`, `openwisp-monitoring/files/`, and `VERSION`; regenerate `build/` and `downloads/` instead of editing their contents directly.
 - Be careful with Lua code, shell scripts, network interfaces, metric collection, retry logic, buffering, and OpenWrt compatibility.
