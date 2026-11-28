@@ -26,8 +26,6 @@ def main():
     try:
         files, _ = parse_test_files(sys.argv[1:], pattern, ("-v",))
         selected = [Path(match.group(0)).name for match in files]
-        if any(name not in tests for name in selected):
-            raise InvalidTestArgument("Unsupported test argument")
     except InvalidTestArgument as error:
         print(error, file=sys.stderr)
         return 2
