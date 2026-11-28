@@ -37,6 +37,8 @@ def main():
         env["LUA_PATH"] = f"{local_lua}/?.lua;{local_lua}/?/init.lua;" + env.get(
             "LUA_PATH", ";"
         )
+        local_lib = Path.home() / ".local" / "lib" / "lua" / "5.1"
+        env["LUA_CPATH"] = f"{local_lib}/?.so;" + env.get("LUA_CPATH", ";")
     for test in selected or tests:
         status = subprocess.call(
             ["lua", "-lluacov", test, "-v"], cwd="openwisp-monitoring/tests", env=env

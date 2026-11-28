@@ -1,5 +1,10 @@
 #!/bin/sh
 set -e
+nixio_rockspec=https://raw.githubusercontent.com/Neopallium/nixio/refs/heads/master/rockspecs/nixio-scm-0.rockspec
+if [ "${NIXIO_ONLY:-0}" = 1 ]; then
+	luarocks --tree "$HOME/.local" --lua-version 5.1 install "$nixio_rockspec"
+	exit 0
+fi
 apt-get update
 # install cmake and git
 apt-get install -y cmake git
@@ -16,7 +21,7 @@ git clone https://git.openwrt.org/project/libubox.git --depth=1
 git clone https://git.openwrt.org/project/uci.git --depth=1
 { cd uci && cmake . && make install && cd ..; } || { echo 'Installing uci failed!' && exit 1; }
 # install nixio
-luarocks install https://raw.githubusercontent.com/Neopallium/nixio/refs/heads/master/rockspecs/nixio-scm-0.rockspec
+luarocks install "$nixio_rockspec"
 # install luaformatter
 git clone --recurse-submodules https://github.com/Koihik/LuaFormatter.git
 { cd LuaFormatter && cmake . && make install && cd ..; } || { echo 'Installing LuaFormatter failed' && exit 1; }
