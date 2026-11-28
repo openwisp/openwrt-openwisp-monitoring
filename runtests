@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run the complete Lua suite or explicitly selected test files."""
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -30,9 +31,15 @@ def main():
         print(error, file=sys.stderr)
         return 2
 
+    env = os.environ.copy()
+    local_lua = Path.home() / ".local" / "share" / "lua" / "5.1"
+    if local_lua.is_dir():
+        env["LUA_PATH"] = f"{local_lua}/?.lua;{local_lua}/?/init.lua;" + env.get(
+            "LUA_PATH", ";"
+        )
     for test in selected or tests:
         status = subprocess.call(
-            ["lua", "-lluacov", test, "-v"], cwd="openwisp-monitoring/tests"
+            ["lua", "-lluacov", test, "-v"], cwd="openwisp-monitoring/tests", env=env
         )
         if status:
             return status
