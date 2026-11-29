@@ -34,11 +34,15 @@ def main():
     env = os.environ.copy()
     local_lua = Path.home() / ".local" / "share" / "lua" / "5.1"
     if local_lua.is_dir():
-        env["LUA_PATH"] = f"{local_lua}/?.lua;{local_lua}/?/init.lua;" + env.get(
-            "LUA_PATH", ";"
-        )
         local_lib = Path.home() / ".local" / "lib" / "lua" / "5.1"
-        env["LUA_CPATH"] = f"{local_lib}/?.so;" + env.get("LUA_CPATH", ";")
+        for name, prefix in (
+            ("LUA_PATH", f"{local_lua}/?.lua;{local_lua}/?/init.lua"),
+            ("LUA_CPATH", f"{local_lib}/?.so"),
+        ):
+            # Lua expands a double separator to its default search paths.
+            existing = env.get(name, ";;")
+            separator = "" if existing.startswith(";") else ";"
+            env[name] = prefix + separator + existing
     for test in selected or tests:
         status = subprocess.call(
             ["lua", "-lluacov", test, "-v"], cwd="openwisp-monitoring/tests", env=env
