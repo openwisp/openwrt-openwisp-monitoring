@@ -1,12 +1,56 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env python3
+"""Run the complete Lua suite or explicitly selected test files."""
 
-cd openwisp-monitoring/tests/
-# run tests
-lua -lluacov test_dhcp.lua -v
-lua -lluacov test_interfaces.lua -v
-lua -lluacov test_utils.lua -v
-lua -lluacov test_neighbors.lua -v
-lua -lluacov test_resources.lua -v
-lua -lluacov test_wifi.lua -v
-lua -lluacov test_ula_prefix.lua -v
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from openwisp_utils.test.runner import (
+    InvalidTestArgument,
+    compile_test_file_pattern,
+    parse_test_files,
+)
+
+
+def main():
+    tests = (
+        "test_dhcp.lua",
+        "test_interfaces.lua",
+        "test_utils.lua",
+        "test_neighbors.lua",
+        "test_resources.lua",
+        "test_wifi.lua",
+        "test_ula_prefix.lua",
+    )
+    pattern = compile_test_file_pattern(("openwisp-monitoring/tests",), kind="lua")
+    try:
+        files, _ = parse_test_files(sys.argv[1:], pattern, ("-v",))
+        selected = [Path(match.group(0)).name for match in files]
+    except InvalidTestArgument as error:
+        print(error, file=sys.stderr)
+        return 2
+
+    env = os.environ.copy()
+    local_lua = Path.home() / ".local" / "share" / "lua" / "5.1"
+    if local_lua.is_dir():
+        local_lib = Path.home() / ".local" / "lib" / "lua" / "5.1"
+        for name, prefix in (
+            ("LUA_PATH", f"{local_lua}/?.lua;{local_lua}/?/init.lua"),
+            ("LUA_CPATH", f"{local_lib}/?.so"),
+        ):
+            # Lua expands a double separator to its default search paths.
+            existing = env.get(name, ";;")
+            separator = "" if existing.startswith(";") else ";"
+            env[name] = prefix + separator + existing
+    for test in selected or tests:
+        status = subprocess.call(
+            ["lua", "-lluacov", test, "-v"], cwd="openwisp-monitoring/tests", env=env
+        )
+        if status:
+            return status
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

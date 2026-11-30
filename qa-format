@@ -8,6 +8,7 @@ shfmt -w -l openwisp-monitoring/files/monitoring.init
 shfmt -w -l openwisp-monitoring/files/openwisp-monitoring.hotplug
 
 openwisp-qa-format
+black runtests
 
 # format lua files
 cd openwisp-monitoring/

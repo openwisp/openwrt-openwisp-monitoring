@@ -124,6 +124,7 @@ Install test requirements:
 .. code-block:: shell
 
     sudo ./install-dev.sh
+    pip install -r requirements-test.txt
 
 You can run all unit tests by launching the dedicated script:
 
@@ -135,5 +136,4 @@ Alternatively, you can run specific tests, e.g.:
 
 .. code-block:: shell
 
-    cd openwrt-openwisp-monitoring/tests/
-    lua test_utils.lua -v
+    ./runtests openwisp-monitoring/tests/test_utils.lua

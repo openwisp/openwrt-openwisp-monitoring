@@ -27,7 +27,6 @@ else
 		qa-format \
 		run-qa-checks \
 		runbuild \
-		runtests \
 		./openwisp-monitoring/files/monitoring.init \
 		./openwisp-monitoring/files/monitoring.agent \
 		./openwisp-monitoring/files/netjson-monitoring \
@@ -43,3 +42,6 @@ openwisp-qa-check \
 	--skip-isort \
 	--skip-flake8 \
 	--skip-black
+
+black --check runtests
+flake8 --max-line-length=88 runtests
