@@ -13,17 +13,19 @@ function resources.parse_disk_usage()
     if line:sub(1, 10) ~= 'Filesystem' then
       local filesystem, size, used, available, percent, location = line:match(
         '(%S+)%s+(%S+)%s+(%S+)%s+(%S+)%s+(%S+)%s+(%S+)')
-      if filesystem ~= 'tmpfs' and not string.match(filesystem, 'overlayfs') then
-        percent = percent:gsub('%W', '')
-        -- available, size and used are in KiB
-        table.insert(disk_usage_info, {
-          filesystem = filesystem,
-          available_bytes = tonumber(available) * 1024,
-          size_bytes = tonumber(size) * 1024,
-          used_bytes = tonumber(used) * 1024,
-          used_percent = tonumber(percent),
-          mount_point = location
-        })
+      if filesystem and size and used and available and percent and location then
+        if filesystem ~= 'tmpfs' and not string.match(filesystem, 'overlayfs') then
+          percent = percent:gsub('%W', '')
+          -- available, size and used are in KiB
+          table.insert(disk_usage_info, {
+            filesystem = filesystem,
+            available_bytes = tonumber(available) * 1024,
+            size_bytes = tonumber(size) * 1024,
+            used_bytes = tonumber(used) * 1024,
+            used_percent = tonumber(percent),
+            mount_point = location
+          })
+        end
       end
     end
   end

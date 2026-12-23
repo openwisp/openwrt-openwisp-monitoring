@@ -4,3 +4,4 @@ tmpfs           508440    72  508368   0% /tmp
 /dev/sda1        16112    3872   11916  25% /boot
 /dev/sda1        16112    3872   11916  25% /boot
 tmpfs            512     0     512   0% /dev
+df: /mnt/nfs: Stale file handle
