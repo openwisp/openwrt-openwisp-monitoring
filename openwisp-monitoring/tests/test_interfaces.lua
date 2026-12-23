@@ -144,6 +144,22 @@ function TestInterface.test_get_interface_info()
 
 end
 
+function TestInterface.test_modemmanager_ctl_device()
+  local cursor = package.loaded.uci.cursor()
+  local device = cursor.get('network', 'modem', 'device')
+  package.loaded.uci = {
+    cursor = function()
+      cursor.get = function(_, _, option)
+        if option == 'ctl_device' then return device end
+      end
+      return cursor
+    end
+  }
+  local interfaces = dofile('../files/lib/openwisp-monitoring/interfaces.lua')
+  local info = interfaces.get_interface_info('lan2', interface_data.lan2_interface)
+  luaunit.assertEquals(info.specialized.mobile.model, 'EM12-G')
+end
+
 function TestInterface.test_specialized_info()
   local interface_functions = require('interfaces')
   local interface_info = interface_functions.get_interface_info('lan2', interface_data.lan2_interface)
