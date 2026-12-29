@@ -38,3 +38,4 @@ potential issues.
     :maxdepth: 2
 
     developer/installation.rst
+    developer/releasing.rst
