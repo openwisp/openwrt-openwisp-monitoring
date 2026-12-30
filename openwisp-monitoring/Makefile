@@ -72,6 +72,10 @@ define Package/netjson-monitoring/install
 		$(1)/usr/lib/lua/openwisp-monitoring/interfaces.lua
 
 	$(INSTALL_DATA) \
+		files/lib/openwisp-monitoring/modemmanager.lua \
+		$(1)/usr/lib/lua/openwisp-monitoring/modemmanager.lua
+
+	$(INSTALL_DATA) \
 		files/lib/openwisp-monitoring/monitoring.lua \
 		$(1)/usr/lib/lua/openwisp-monitoring/monitoring.lua
 

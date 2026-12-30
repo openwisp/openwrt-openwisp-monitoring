@@ -144,6 +144,20 @@ function TestInterface.test_get_interface_info()
 
 end
 
+function TestInterface.test_load_modemmanager_on_demand()
+  local plugin = 'openwisp-monitoring.modemmanager'
+  local previous = package.loaded[plugin]
+  package.loaded[plugin] = nil
+  local interface_functions = dofile('../files/lib/openwisp-monitoring/interfaces.lua')
+  interface_functions.get_interface_info('br-lan2', interface_data.br_lan2_interface)
+  local after_bridge = package.loaded[plugin]
+  interface_functions.get_interface_info('lan2', interface_data.lan2_interface)
+  local after_modem = package.loaded[plugin]
+  package.loaded[plugin] = previous
+  luaunit.assertNil(after_bridge, 'A bridge should not load ModemManager')
+  luaunit.assertNotNil(after_modem, 'A modem should load ModemManager')
+end
+
 function TestInterface.test_specialized_info()
   local interface_functions = require('interfaces')
   local interface_info = interface_functions.get_interface_info('lan2', interface_data.lan2_interface)
